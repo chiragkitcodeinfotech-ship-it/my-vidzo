@@ -8,7 +8,10 @@ import com.walyo.browser.data.Shortcut
  *
  *   https://play.google.com/store/apps/details?id=com.vidzo.browser&referrer=c%3Doffer1
  *
- * Users who install through that link see the matching page as a home shortcut (instead of Cricbuzz).
+ * Users who install through that link see the matching page as a home shortcut (instead of Cricbuzz),
+ * and on their first open the page itself opens straight away (Back/Home shows the shortcut).
+ * Because it opens automatically, use plain pages only — never an affiliate tracking link here
+ * (auto-opening those is cookie stuffing, which gets Play/affiliate accounts banned).
  * Only codes listed here are used — unknown codes are ignored, so nobody can push
  * their own website into Walyo with a home-made link.
  */

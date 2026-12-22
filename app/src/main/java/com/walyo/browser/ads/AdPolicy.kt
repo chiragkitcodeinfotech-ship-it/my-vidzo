@@ -13,6 +13,13 @@ object AdPolicy {
     /** Latest moment (from launch) the launch ad may appear; if not loaded by then, Home opens without it. */
     const val SPLASH_AD_TIMEOUT_MS = 3_500L
 
+    /**
+     * After the splash, how much longer to wait for the Play install referrer (it has been loading
+     * since launch) before showing Home. Too slow ⇒ the campaign page isn't auto-opened, but its
+     * shortcut is still added. Organic and later launches answer at once, so they never wait.
+     */
+    const val REFERRAL_WAIT_MS = 1_000L
+
     /** Minimum gap between two app-open ads when returning from the background. */
     val RESUME_AD_INTERVAL_MS: Long = TimeUnit.MINUTES.toMillis(30)
 

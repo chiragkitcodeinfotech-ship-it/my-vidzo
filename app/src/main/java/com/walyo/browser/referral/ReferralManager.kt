@@ -2,10 +2,12 @@ package com.walyo.browser.referral
 
 import android.util.Log
 import com.walyo.browser.data.SettingsRepository
+import com.walyo.browser.data.Shortcut
 
 /**
  * Runs once per install: if the user came from a marketing link with a known campaign code,
- * the campaign page becomes a home shortcut (in place of Cricbuzz). Organic installs get nothing.
+ * the campaign page becomes a home shortcut (in place of Cricbuzz) and is returned so the app can
+ * open it on this first launch. Organic installs get nothing.
  * APKs downloaded from your own server carry their campaign in [linkCampaign] instead.
  */
 class ReferralManager(
@@ -15,14 +17,17 @@ class ReferralManager(
     private val linkCampaign: String,
 ) {
 
-    /** [debugReferrer] lets debug builds simulate a marketing install (see README). */
-    suspend fun applyOnce(debugReferrer: String? = null) {
-        if (debugReferrer == null && settings.isReferralChecked()) return
+    /**
+     * Returns the campaign page when it was applied just now (first launch after a marketing
+     * install), otherwise null. [debugReferrer] lets debug builds simulate one (see README).
+     */
+    suspend fun applyOnce(debugReferrer: String? = null): Shortcut? {
+        if (debugReferrer == null && settings.isReferralChecked()) return null
 
         val referrer = debugReferrer ?: when (val result = reader.read()) {
             is InstallReferrerReader.Result.Found -> result.referrer
             InstallReferrerReader.Result.NotSupported -> null
-            InstallReferrerReader.Result.RetryLater -> return // keep unchecked, try next launch
+            InstallReferrerReader.Result.RetryLater -> return null // keep unchecked, try next launch
         }
         settings.setReferralChecked()
 
@@ -30,10 +35,11 @@ class ReferralManager(
         val campaign = Campaigns.find(code)
         if (campaign == null) {
             Log.i(TAG, "No campaign for this install (code=$code)")
-            return
+            return null
         }
         Log.i(TAG, "Install from campaign '$code' → ${campaign.url}")
         settings.updateShortcuts { Campaigns.withCampaignShortcut(it, campaign) }
+        return campaign
     }
 
     private companion object {

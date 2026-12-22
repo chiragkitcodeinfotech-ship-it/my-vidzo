@@ -161,7 +161,8 @@ class MainActivity : ComponentActivity(), BrowserCallbacks {
      */
     private suspend fun prepareFirstScreen() = coroutineScope {
         // Runs alongside the launch ad; the campaign shortcut appears as soon as it is saved.
-        app.appScope.launch { app.referralManager.applyOnce(debugReferrer) }
+        // appScope so saving finishes even if the activity goes away.
+        val referral = app.appScope.async { app.referralManager.applyOnce(debugReferrer) }
         val settings = app.settingsRepository.settings.first()
         val adsOn = AdPolicy.adsEnabled(settings.adFreeUntil, System.currentTimeMillis())
         // Start loading right away; only the waiting is limited below.
@@ -175,7 +176,11 @@ class MainActivity : ComponentActivity(), BrowserCallbacks {
         val adLoaded = withTimeoutOrNull(AdPolicy.SPLASH_AD_TIMEOUT_MS - AdPolicy.SPLASH_MIN_MS) { adLoad.await() }
         adLoad.cancel() // stops waiting only; a late ad stays cached for the next app-open
         val showAd = adLoaded == true && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
-        openPendingLaunchInput(settings.searchEngine)
+        val openedLink = openPendingLaunchInput(settings.searchEngine)
+        // First open after a marketing-link install: show the campaign page right away.
+        // A link the user tapped to open Vidzo comes first.
+        val campaign = withTimeoutOrNull(AdPolicy.REFERRAL_WAIT_MS) { runCatching { referral.await() }.getOrNull() }
+        if (!openedLink && campaign != null) openCampaignPage(campaign.url)
         isReady = true
         if (showAd) {
             app.appOpenAdManager.show(this@MainActivity) { showLaunchSplash = false }
@@ -215,10 +220,18 @@ class MainActivity : ComponentActivity(), BrowserCallbacks {
         super.onDestroy()
     }
 
-    private fun openPendingLaunchInput(engine: SearchEngine) {
-        val input = pendingLaunchInput ?: return
+    /** Returns true when a link/search from the launch intent was opened. */
+    private fun openPendingLaunchInput(engine: SearchEngine): Boolean {
+        val input = pendingLaunchInput ?: return false
         pendingLaunchInput = null
         tabManager.newTab(UrlUtils.resolve(input, engine))
+        return true
+    }
+
+    /** Opens [url] in the current tab if it is on Home (so Back/Home leads to the shortcut), else in a new tab. */
+    private fun openCampaignPage(url: String) {
+        val tab = tabManager.current
+        if (tab.url == null) tab.navigate(url) else tabManager.newTab(url)
     }
 
     private fun launchInputFrom(intent: Intent?): String? = when (intent?.action) {

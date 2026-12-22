@@ -44,7 +44,7 @@ app/src/main/java/com/walyo/browser/
 ```
 
 ## Marketing links (install referrer)
-Users who install through a marketing link see the campaign page as a **home shortcut in place of Cricbuzz** (7th tile); normal Play Store installs don't.
+Users who install through a marketing link get the campaign page **opened automatically on their first launch** (right after the launch ad), and as a **home shortcut in place of Cricbuzz** (7th tile) when they go back to Home; normal Play Store installs get neither. Landing page with the Install button: `docs/go/index.html`.
 
 1. Add a campaign in `app/src/main/java/com/walyo/browser/referral/Campaigns.kt`:
    `"offer1" to Shortcut("Today's top deals", "https://www.amazon.in/deals")`
