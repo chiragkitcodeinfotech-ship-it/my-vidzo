@@ -16,7 +16,7 @@ Account: ITCODE INFOTECH (Play Console personal account, ID 4816617903312651088)
 |---|------|--------|-----------------|
 | 1 | Real upload keystore (not debug key) | ✅ done | `keystore/vidzo-upload.jks` generated, wired into `app/build.gradle.kts` via `local.properties` (git-ignored). `./gradlew bundleRelease` now produces a real-signed AAB at `app/build/outputs/bundle/release/app-release.aab`. |
 | 2 | Real AdMob IDs in `gradle.properties` | ❌ empty | Release build falls back to **Google's test ad IDs** when these are blank. Serving test ads to real users violates AdMob policy and can get the account suspended. Must be filled in before going live. |
-| 3 | Privacy policy URL | ✅ live | `https://chiragkitcodeinfotech-ship-it.github.io/vidzo/privacy-policy.html` — paste into Play Console's Privacy Policy field. |
+| 3 | Privacy policy URL | ✅ live | `https://chiragkitcodeinfotech-ship-it.github.io/my-vidzo/privacy-policy.html` — paste into Play Console's Privacy Policy field. |
 | 4 | Store listing graphics (icon, feature graphic, screenshots) | ✅ done | `store-assets/icon-512.png`, `store-assets/feature-graphic.png`, `store-assets/screenshots/*.png` (6 real app captures) — all uploaded. App name/short/full description filled in. Category: Tools. |
 | 5 | Content rating questionnaire | ✅ done | Category: All Other App Types. All content questions answered No. |
 | 6 | Data safety form | ✅ done | |
